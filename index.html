@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Calmax WiFi Reseller Portal</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #eef2f7;
+    }
+
+    /* LOGIN PAGE */
+    #loginPage {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100vh;
+        background: #1f4e79;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #loginCard {
+        width: 350px;
+        background: white;
+        padding: 30px;
+        border-radius: 6px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.2);
+        text-align: center;
+    }
+
+    #loginCard h2 {
+        color: #1f4e79;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        border-radius: 5px;
+        border: 1px solid #bbb;
+    }
+
+    button {
+        background: #1f4e79;
+        color: white;
+        padding: 12px;
+        border: none;
+        width: 100%;
+        cursor: pointer;
+        margin-top: 12px;
+        border-radius: 5px;
+    }
+
+    button:hover { background: #153653; }
+
+    /* MAIN LAYOUT */
+    #portal {
+        display: none;
+    }
+
+    #sidebar {
+        width: 230px;
+        background: #1f4e79;
+        color: white;
+        height: 100vh;
+        position: fixed;
+        padding-top: 20px;
+    }
+
+    #sidebar h2 {
+        text-align: center;
+    }
+
+    #sidebar button {
+        width: 100%;
+        border: none;
+        background: none;
+        padding: 15px;
+        text-align: left;
+        color: white;
+        cursor: pointer;
+    }
+
+    #sidebar button:hover {
+        background: #153653;
+    }
+
+    #content {
+        margin-left: 250px;
+        padding: 25px;
+    }
+
+    .section { display: none; }
+    .active { display: block; }
+
+    .card {
+        background: white;
+        padding: 20px;
+        border-radius: 7px;
+        box-shadow: 0 2px 10px rgba(0,0,0,.1);
+        margin-bottom: 20px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+
+    table, th, td {
+        border: 1px solid #ccc;
+        padding: 12px;
+    }
+
+    th {
+        background: #1f4e79;
+        color: white;
+    }
+
+    footer {
+        margin-top: 50px;
+        padding: 20px;
+        text-align: center;
+        background: #1f4e79;
+        color: white;
+    }
+</style>
+
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+    <div id="loginCard">
+        <h2>Calmax WiFi Reseller Login</h2>
+        <input id="username" placeholder="Username">
+        <input id="password" type="password" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <p id="loginError" style="color:red;"></p>
+    </div>
+</div>
+
+<!-- MAIN PORTAL -->
+<div id="portal">
+
+    <div id="sidebar">
+        <h2>CALMAX WiFi</h2>
+        <button onclick="show('dashboard')">Dashboard</button>
+        <button onclick="show('customers')">Customer Management</button>
+        <button onclick="show('voucher')">Voucher Generator</button>
+        <button onclick="show('security')">MAC/IP Security</button>
+        <button onclick="show('plans')">Internet Plans</button>
+        <button onclick="show('blacklist')">Whitelist / Blacklist</button>
+        <button onclick="show('router')">Router Inspection</button>
+        <button onclick="show('reports')">Daily Reports</button>
+        <button onclick="logout()">Logout</button>
+    </div>
+
+    <div id="content">
+
+        <!-- DASHBOARD -->
+        <div id="dashboard" class="section active">
+            <h1>Reseller Dashboard</h1>
+
+            <div class="card">
+                <h2>Today's Overview</h2>
+                <p><b>Total Customers:</b> <span id="totalCust">0</span></p>
+                <p><b>Active Connections:</b> <span id="activeConn">0</span></p>
+                <p><b>Vouchers Issued:</b> <span id="voucherCount">0</span></p>
+            </div>
+        </div>
+
+        <!-- CUSTOMERS -->
+        <div id="customers" class="section">
+            <h1>Customer Registration</h1>
+
+            <div class="card">
+                <input id="custName" placeholder="Customer Name">
+                <input id="custMac" placeholder="MAC Address">
+                <input id="custPlan" placeholder="Subscribed Plan">
+                <button onclick="addCustomer()">Register Customer</button>
+            </div>
+
+            <div class="card">
+                <h2>Registered Customers</h2>
+                <table id="custTable">
+                    <tr><th>Name</th><th>MAC</th><th>Plan</th></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- VOUCHERS -->
+        <div id="voucher" class="section">
+            <h1>Voucher Generator</h1>
+            <div class="card">
+                <input id="voucherTime" placeholder="Validity (Hours)">
+                <input id="voucherData" placeholder="Data Cap (GB)">
+                <button onclick="generateVoucher()">Generate Voucher</button>
+            </div>
+
+            <div class="card">
+                <h2>Generated Vouchers</h2>
+                <table id="voucherTable">
+                    <tr><th>Code</th><th>Hours</th><th>Data</th></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECURITY -->
+        <div id="security" class="section">
+            <h1>MAC & IP Binding</h1>
+            <div class="card">
+                <input id="secMac" placeholder="MAC Address">
+                <input id="secIp" placeholder="IP Address">
+                <button onclick="addSecurity()">Bind Device</button>
+            </div>
+
+            <div class="card">
+                <table id="secTable">
+                    <tr><th>MAC</th><th>IP</th></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- INTERNET PLANS -->
+        <div id="plans" class="section">
+            <h1>Available Internet Plans</h1>
+            <div class="card">
+                <p><b>Basic 5Mbps – Ksh 300</b></p>
+                <p><b>Standard 10Mbps – Ksh 500</b></p>
+                <p><b>Pro 20Mbps – Ksh 800</b></p>
+                <p><b>Unlimited – Ksh 1200</b></p>
+            </div>
+        </div>
+
+        <!-- BLACKLIST -->
+        <div id="blacklist" class="section">
+            <h1>Whitelist / Blacklist</h1>
+            <div class="card">
+                <input id="blMac" placeholder="MAC Address">
+                <select id="blType">
+                    <option value="white">Whitelist</option>
+                    <option value="black">Blacklist</option>
+                </select>
+                <button onclick="addBL()">Apply</button>
+            </div>
+
+            <div class="card">
+                <table id="blTable">
+                    <tr><th>MAC</th><th>Type</th></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- ROUTER INSPECTION -->
+        <div id="router" class="section">
+            <h1>Router Inspection</h1>
+            <div class="card">
+                <p><b>Connection Status:</b> Good</p>
+                <p><b>Signal Strength:</b> -51 dBm</p>
+                <p><b>Connected Users:</b> 12</p>
+                <p><b>Router Temp:</b> 41°C</p>
+            </div>
+        </div>
+
+        <!-- REPORTS -->
+        <div id="reports" class="section">
+            <h1>Daily Connection Report</h1>
+            <div class="card">
+                <p>• 32 vouchers used today</p>
+                <p>• 18 new connections</p>
+                <p>• 6 devices blocked</p>
+                <p>• Peak time: 7:00 PM</p>
+            </div>
+        </div>
+
+        <footer>
+            © 2025 Calmax WiFi Reseller Management System – Powered by HTML, CSS & JavaScript
+        </footer>
+
+    </div>
+</div>
+
+<script>
+// LOGIN
+function login(){
+    let u = username.value.trim();
+    let p = password.value.trim();
+    if(u==""||p==""){
+        loginError.textContent="Enter username & password!";
+        return;
+    }
+    loginPage.style.display="none";
+    portal.style.display="block";
+}
+
+// LOGOUT
+function logout(){
+    location.reload();
+}
+
+// SHOW PAGES
+function show(id){
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+// CUSTOMER REGISTRATION
+function addCustomer(){
+    let name = custName.value;
+    let mac = custMac.value;
+    let plan = custPlan.value;
+    if(name==""||mac==""||plan=="") return;
+
+    let row = `<tr><td>${name}</td><td>${mac}</td><td>${plan}</td></tr>`;
+    custTable.innerHTML += row;
+
+    totalCust.textContent++;
+}
+
+// VOUCHER GENERATOR
+function generateVoucher(){
+    let code = "CV-" + Math.random().toString(36).substring(2,8).toUpperCase();
+    let hours = voucherTime.value;
+    let data = voucherData.value;
+
+    voucherTable.innerHTML += `<tr><td>${code}</td><td>${hours}</td><td>${data}GB</td></tr>`;
+
+    voucherCount.textContent++;
+}
+
+// SECURITY
+function addSecurity(){
+    secTable.innerHTML += `<tr><td>${secMac.value}</td><td>${secIp.value}</td></tr>`;
+}
+
+// BLACKLIST / WHITELIST
+function addBL(){
+    let mac = blMac.value;
+    let type = blType.value;
+    blTable.innerHTML += `<tr><td>${mac}</td><td>${type}</td></tr>`;
+}
+</script>
+
+</body>
+</html>
